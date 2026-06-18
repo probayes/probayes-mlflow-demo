@@ -1,0 +1,40 @@
+resources:
+  jobs:
+    training_pipeline:
+      name: "[${bundle.target}] MLflow Demo - Training Pipeline"
+      tasks:
+        - task_key: prepare_dataset
+          existing_cluster_id: ${var.existing_cluster_id}
+          python_wheel_task:
+            package_name: mlflow_demo
+            entry_point: prepare_dataset
+            parameters:
+              - feature_set=${var.feature_set}
+          libraries:
+            - whl: ${var.wheel_path}
+
+        - task_key: train_model
+          depends_on:
+            - task_key: prepare_dataset
+          existing_cluster_id: ${var.existing_cluster_id}
+          python_wheel_task:
+            package_name: mlflow_demo
+            entry_point: train_batch_model
+            parameters:
+              - feature_set=${var.feature_set}
+              - register_model=true
+              - alias=challenger
+          libraries:
+            - whl: ${var.wheel_path}
+
+        - task_key: run_smoke_tests
+          depends_on:
+            - task_key: train_model
+          existing_cluster_id: ${var.existing_cluster_id}
+          python_wheel_task:
+            package_name: mlflow_demo
+            entry_point: run_smoke_tests
+            parameters:
+              - feature_set=${var.feature_set}
+          libraries:
+            - whl: ${var.wheel_path}

@@ -1,0 +1,15 @@
+resources:
+  jobs:
+    integration_tests_job:
+      name: "[${bundle.target}] MLflow Demo - Smoke Tests"
+      tasks:
+        - task_key: run_smoke_tests
+          existing_cluster_id: ${var.existing_cluster_id}
+          python_wheel_task:
+            package_name: mlflow_demo
+            entry_point: run_smoke_tests
+            parameters:
+              - feature_set=${var.feature_set}
+              - sample_frac=0.10
+          libraries:
+            - whl: ${var.wheel_path}

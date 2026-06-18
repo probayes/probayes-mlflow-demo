@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlflow-demo"
+version = "0.1.0"
+description = "Formation MLflow pour Data Scientists — Probayes"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    # MLflow & tracking
+    "mlflow[databricks]>=3.13.0",
+    # ML / Data Science
+    "scikit-learn>=1.5.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "xgboost>=2.1.0",
+    "optuna>=4.0.0",
+    "optuna-integration[mlflow]>=4.0.0",
+    "torch>=2.3.0",
+    "databricks-sdk>=0.30.0",
+    # Visualisation
+    "matplotlib>=3.9.0",
+    "seaborn>=0.13.0",
+    # Notebooks
+    "jupyterlab>=4.3.0",
+    "notebook>=7.3.0",
+    "ipykernel>=6.29.5,<7",
+    "ipywidgets>=8.1.7",
+    # Serving / API
+    "flask>=3.0.0",
+    # Config
+    "pyyaml>=6.0.0",
+]
+
+[project.scripts]
+prepare_dataset = "src.jobs.prepare_data:main"
+train_batch_model = "src.jobs.training:main"
+run_batch_inference = "src.jobs.inference:main"
+monitor_batch_predictions = "src.jobs.monitoring:main"
+run_smoke_tests = "src.jobs.smoke_tests:main"
+
+[project.optional-dependencies]
+# Spark distant depuis l'IDE / machine locale (mode databricks avancé).
+# Non requis pour le tracking MLflow Databricks, ni en notebook Databricks natif.
+databricks = [
+    "databricks-connect>=15.0.0",
+]
+gpu = [
+    "tensorflow>=2.16.0",
+]
+# Sous-projet GenAI / RAG (genai-rag/). Optionnel : la démo classic-ml
+# s'installe sans cet extra. Installation : `uv sync --extra genai`.
+# litellm n'est PAS requis : le juge Azure de mlflow.genai passe par le
+# GatewayAdapter natif de MLflow (cf. plan §7/§10).
+genai = [
+    "openai>=1.65.0",
+    "faiss-cpu>=1.8.0",
+    "sentence-transformers>=3.0.0",   # embeddings locaux multilingues (torch déjà core)
+    "tiktoken>=0.7.0",
+    "requests>=2.32.0",
+    "beautifulsoup4>=4.12.0",         # crawler (lot #2)
+]
+
+[tool.uv]
+package = true
+
+[dependency-groups]
+dev = [
+    "build>=1.2.0",
+    "pre-commit",
+    "pytest>=8.0.0",
+    "ruff>=0.5.0",
+]
+
+[tool.ruff]
+line-length = 120
+# Monorepo : racines de code first-party (shared/ à la racine, src/ sous classic-ml/).
+# Permet à l'isort de ruff de classer correctement les imports `shared` et `src`.
+src = [".", "classic-ml"]
+# Les notebooks pédagogiques ont des patterns volontaires (imports après cellule
+# de setup, urlopen de démo serving, lignes longues). Leurs checks spécifiques
+# (secrets, table des modes) sont assurés par scripts/validate_nbs.py.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S"]
+ignore = ["E203", "S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Monorepo : shared/ vit à la racine, le package src/ vit dans classic-ml/.
+pythonpath = [".", "classic-ml"]
+markers = [
+    # Réservé : aucun test ne porte ce marqueur aujourd'hui (suite 100 % mock/stub).
+    # Destiné à un futur test tapant un compte Azure réel — exclu en CI via -m "not live".
+    "live: test nécessitant un compte Azure réel — skip en CI (--extra genai requis, clés AZURE_OPENAI_* présentes)",
+]
+
+[tool.setuptools.packages.find]
+# shared/ est à la racine ; src/ (démo classique) est sous classic-ml/.
+where = [".", "classic-ml"]
+include = ["shared*", "src*"]

@@ -1,0 +1,3 @@
+# GPU / Deep Learning extras
+-r requirements.txt
+tensorflow>=2.16.0

@@ -1,0 +1,29 @@
+resources:
+  jobs:
+    monitoring_pipeline:
+      name: "[${bundle.target}] MLflow Demo - Monitoring Pipeline"
+      tasks:
+        - task_key: monitor_predictions
+          existing_cluster_id: ${var.existing_cluster_id}
+          python_wheel_task:
+            package_name: mlflow_demo
+            entry_point: monitor_batch_predictions
+            parameters:
+              - threshold_accuracy=${var.monitoring_threshold_accuracy}
+          libraries:
+            - whl: ${var.wheel_path}
+
+        - task_key: retrain_if_drift
+          depends_on:
+            - task_key: monitor_predictions
+          condition_task:
+            op: EQUAL_TO
+            left: "{{tasks.monitor_predictions.values.monitoring_status}}"
+            right: drift_detected
+
+        - task_key: launch_training_pipeline
+          depends_on:
+            - task_key: retrain_if_drift
+              outcome: "true"
+          run_job_task:
+            job_id: ${resources.jobs.training_pipeline.id}

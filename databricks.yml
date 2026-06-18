@@ -1,0 +1,55 @@
+bundle:
+  name: mlflow-demo
+
+# ---------------------------------------------------------------------------
+# Include : charge tous les jobs depuis resources/
+# ---------------------------------------------------------------------------
+include:
+  - classic-ml/resources/*.yml
+
+# ---------------------------------------------------------------------------
+# Variables — surchargeables par target
+# ---------------------------------------------------------------------------
+variables:
+  catalog:
+    default: probayes
+  warehouse_path:
+    default: /Volumes/probayes/raw_all/input
+  wheel_path:
+    default: ../dist/mlflow_demo-0.1.0-py3-none-any.whl
+  feature_set:
+    default: tfidf_manual
+  monitoring_threshold_accuracy:
+    default: "0.90"
+  existing_cluster_id:
+    default: 0211-073910-l07kcwj6
+
+# ---------------------------------------------------------------------------
+# Workspace — commun
+# ---------------------------------------------------------------------------
+workspace:
+  root_path: /Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+# ---------------------------------------------------------------------------
+# Targets (environnements)
+# ---------------------------------------------------------------------------
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-625583255222701.1.azuredatabricks.net
+    variables:
+      existing_cluster_id: 0211-073910-l07kcwj6
+  staging:
+    mode: development
+    workspace:
+      host: https://adb-3914061646201967.7.azuredatabricks.net
+    variables:
+      existing_cluster_id: 0420-100851-9zlt5j1f
+  production:
+    mode: production
+    workspace:
+      host: https://adb-7405614016704732.12.azuredatabricks.net/
+    variables:
+      existing_cluster_id: 0420-101014-1tmcxyg3

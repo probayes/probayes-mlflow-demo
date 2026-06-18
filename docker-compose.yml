@@ -1,0 +1,47 @@
+# MLflow Demo — Docker Compose (mode serveur partagé)
+#
+# Usage:
+#   docker-compose up -d
+#   → MLflow UI sur http://localhost:5000
+#   → Les runs de tous les utilisateurs sont centralisés
+#
+# Pré-requis: Docker + Docker Compose installés sur le serveur
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mlflow
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: mlflow_probayes # Changer en production
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.1.1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql://mlflow:mlflow_probayes@postgres:5432/mlflow
+    command: >
+      mlflow server
+        --backend-store-uri postgresql://mlflow:mlflow_probayes@postgres:5432/mlflow
+        --default-artifact-root /mlflow/artifacts
+        --host 0.0.0.0
+        --port 5000
+    volumes:
+      - mlflow_artifacts:/mlflow/artifacts
+
+volumes:
+  pgdata:
+  mlflow_artifacts:

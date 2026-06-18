@@ -1,0 +1,48 @@
+# MLflow Demo — Configuration multi-mode
+#
+# Modes disponibles :
+#   local      → tracking dans mlflow.db (SQLite), UI : mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+#   server     → MLflow sur serveur partagé (docker-compose)
+#   databricks → workspace Databricks managé
+
+mode: local # Changer ici : local | server | databricks
+
+# ── Mode local ──────────────────────────────────────────
+local:
+  tracking_uri: sqlite:///mlflow.db # Métadonnées (runs, params, metrics, tags)
+  artifact_location: ./mlruns # Artifacts (modèles, plots, rapports) — NE PAS SUPPRIMER
+
+# ── Mode serveur partagé ────────────────────────────────
+server:
+  tracking_uri: http://localhost:5000 # Changer avec l'IP du serveur
+  # artifact_location géré par le serveur (--default-artifact-root)
+
+# ── Mode Databricks ─────────────────────────────────────
+databricks:
+  tracking_uri: databricks
+  # Host + token via .env à la racine du projet (DATABRICKS_HOST / DATABRICKS_TOKEN)
+
+# ── Experiment & Model (commun à tous les modes) ───────
+experiment:
+  name: /mlflow-demo-sms-spam
+
+model:
+  name: sms-spam-classifier
+  # En mode Databricks (Unity Catalog), nom qualifié 3 niveaux obligatoire :
+  # databricks_name: catalog.schema.model_name  # ex: probayes.mlops_sms.sms_spam_classifier
+
+# ── Sous-projet GenAI / RAG (genai-rag/) ───────────────
+# Démo annexe (chatbot dépannage poêles à bois). Experiment dédié, mode local
+# par défaut. Seules la génération et le juge tapent Azure (clés via .env).
+genai:
+  mode: local # local | server | databricks
+  experiment:
+    name: /genai-rag-poeles
+  judge:
+    # Toujours forcer azure:/ — sinon juge par défaut = openai:/gpt-4.1-mini
+    # (OpenAI public). Cf. plan §7 (gotcha #2).
+    model_uri: azure:/gpt-4o-mini
+# ── Parcours ────────────────────────────────────────────
+# EXP  = Exploration & tracking      (notebooks 01-05)
+# VAL  = Validation & registry       (notebooks 01-07)
+# PROD = Production complète         (notebooks 01-09)

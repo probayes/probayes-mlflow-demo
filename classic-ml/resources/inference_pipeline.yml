@@ -1,0 +1,15 @@
+resources:
+  jobs:
+    inference_pipeline:
+      name: "[${bundle.target}] MLflow Demo - Batch Inference Pipeline"
+      tasks:
+        - task_key: batch_inference
+          existing_cluster_id: ${var.existing_cluster_id}
+          python_wheel_task:
+            package_name: mlflow_demo
+            entry_point: run_batch_inference
+            parameters:
+              - feature_set=${var.feature_set}
+              - alias=champion
+          libraries:
+            - whl: ${var.wheel_path}

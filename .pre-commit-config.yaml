@@ -1,0 +1,21 @@
+repos:
+  # ruff remplace isort + black + flake8 + bandit (règles S activées dans pyproject).
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v2.2.1
+    hooks:
+      - id: prettier
+        types_or: [markdown, json, yaml]
+        exclude: "uv\\.lock|.*\\.ipynb"
+
+  # Empêche de committer des notebooks avec leurs sorties exécutées.
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.7.1
+    hooks:
+      - id: nbstripout

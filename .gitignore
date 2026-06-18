@@ -1,0 +1,67 @@
+# Config locale (non versionnée — copier settings.example.yaml)
+shared/settings.yaml
+
+# Claude Code
+CLAUDE.md
+
+# MLflow
+.mlruns/
+mlruns/
+notebooks/mlruns/
+classic-ml/notebooks/mlruns/
+mlartifacts/
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+*.egg
+
+# uv / venv
+.venv/
+.venv-*/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Misc
+*.pptx
+.env
+.env.*
+!.env.example
+.databrickscfg.local
+.mlflow-demo/
+data/*
+!data/sms_spam.csv
+classic-ml/data/*
+!classic-ml/data/sms_spam.csv
+
+# genai-rag : corpus (copyright + poids) et index FAISS — hors git (plan §11)
+genai-rag/corpus_raw/
+genai-rag/corpus_md/
+genai-rag/index/
+outputs/
+/node_modules/
+/AGENTS-MLFLOW-DEMO.md
+/AGENTS.md
+/AGENTS-MLFLOW-DEMO-STATUS.md
+
+# Fichiers générés par init-project.py (GitHub Copilot agents)
+# Retirer les lignes ci-dessous pour versionner ces fichiers.
+AGENTS.md
+AGENTS-MLFLOW-DEMO.md
+AGENTS-MLFLOW-DEMO-STATUS.md
+.agents/
+.context/
+.github/copilot-instructions.md
+.github/prompts/
+project.json
+/docs/plan-option-1-notes-workflow.md
+/docs/contexte-demo-mlflow-et-ateliers-mlops.md
