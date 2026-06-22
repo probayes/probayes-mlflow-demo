@@ -22,7 +22,7 @@ variables:
   monitoring_threshold_accuracy:
     default: "0.90"
   existing_cluster_id:
-    default: 0211-073910-l07kcwj6
+    default: 0000-000000-devclu01
 
 # ---------------------------------------------------------------------------
 # Workspace — commun
@@ -38,18 +38,18 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://adb-625583255222701.1.azuredatabricks.net
+      host: https://adb-1111111111111111.1.azuredatabricks.net
     variables:
-      existing_cluster_id: 0211-073910-l07kcwj6
+      existing_cluster_id: 0000-000000-devclu01
   staging:
     mode: development
     workspace:
-      host: https://adb-3914061646201967.7.azuredatabricks.net
+      host: https://adb-2222222222222222.2.azuredatabricks.net
     variables:
-      existing_cluster_id: 0420-100851-9zlt5j1f
+      existing_cluster_id: 0000-000000-stgclu01
   production:
     mode: production
     workspace:
-      host: https://adb-7405614016704732.12.azuredatabricks.net/
+      host: https://adb-3333333333333333.3.azuredatabricks.net/
     variables:
-      existing_cluster_id: 0420-101014-1tmcxyg3
+      existing_cluster_id: 0000-000000-prdclu01
